@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrena tu Lengua - Aprende la RR</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== PANTALLA DE INICIO ========== */
+    #pantalla-inicio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #pantalla-inicio h1 {
+      font-size: 2.8em;
+      color: #fff;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+      margin-bottom: 10px;
+      animation: bounce 2s ease infinite;
+    }
+
+    #pantalla-inicio .subtitulo {
+      font-size: 1.2em;
+      color: #ffd700;
+      margin-bottom: 30px;
+      max-width: 500px;
+      line-height: 1.5;
+    }
+
+    .personaje-inicio {
+      font-size: 7em;
+      animation: float 3s ease-in-out infinite;
+      margin-bottom: 15px;
+    }
+
+    .btn-jugar {
+      background: linear-gradient(145deg, #ff6b6b, #ee5a24);
+      color: white;
+      border: none;
+      padding: 20px 60px;
+      font-size: 1.8em;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(238, 90, 36, 0.4);
+      transition: all 0.3s ease;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .btn-jugar:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 12px 35px rgba(238, 90, 36, 0.6);
+    }
+
+    /* ========== PANTALLA DE JUEGO ========== */
+    #pantalla-juego { display: none; min-height: 100vh; padding: 20px; }
+
+    .header-juego {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 900px;
+      margin: 0 auto 15px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 12px 25px;
+      border-radius: 20px;
+    }
+
+    .puntos { color: #ffd700; font-size: 1.4em; font-weight: bold; }
+    .estrellas { font-size: 1.6em; }
+    .nivel-info { color: white; font-size: 1.1em; font-weight: bold; }
+
+    .barra-progreso-container {
+      max-width: 600px;
+      margin: 10px auto 20px;
+      background: #e9ecef;
+      border-radius: 15px;
+      height: 16px;
+      overflow: hidden;
+    }
+
+    .barra-progreso {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd700, #ff6b6b, #ee5a24);
+      border-radius: 15px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    .zona-juego {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.95);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      min-height: 480px;
+    }
+
+    /* ========== INSTRUCCIONES ========== */
+    .instruccion {
+      text-align: center;
+      font-size: 1.5em;
+      color: #4a4a4a;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .instruccion .destacado {
+      color: #ee5a24;
+      font-size: 1.1em;
+    }
+
+    /* ========== DIAGRAMA DE BOCA (SVG) ========== */
+    .boca-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 15px auto;
+    }
+
+    .boca-svg {
+      max-width: 320px;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ========== PASOS DEL EJERCICIO ========== */
+    .pasos-container {
+      max-width: 650px;
+      margin: 20px auto;
+    }
+
+    .paso {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      border-left: 5px solid #667eea;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .paso:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .paso.activo {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      border-left-color: #28a745;
+    }
+
+    .paso.activo .paso-numero {
+      background: #28a745;
+    }
+
+    .paso-numero {
+      background: #667eea;
+      color: white;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    .paso-contenido h3 {
+      color: #333;
+      font-size: 1.15em;
+      margin-bottom: 4px;
+    }
+
+    .paso-contenido p {
+      color: #555;
+      font-size: 1em;
+      line-height: 1.4;
+    }
+
+    /* ========== EJERCICIO INTERACTIVO ========== */
+    .ejercicio-interactivo {
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .cuenta-regresiva {
+      font-size: 5em;
+      color: #ee5a24;
+      font-weight: bold;
+      animation: pulse-letter 1s ease-in-out infinite;
+    }
+
+    .sonido-guia {
+      font-size: 3em;
+      color: #333;
+      font-weight: bold;
+      margin: 10px 0;
+      letter-spacing: 3px;
+    }
+
+    .sonido-guia .rr-parte {
+      color: #ee5a24;
+      font-size: 1.2em;
+    }
+
+    .velocidad-label {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 1.1em;
+      font-weight: bold;
+      color: #333;
+      margin: 10px 0;
+    }
+
+    /* ========== BOTONES ========== */
+    .botones-centro {
+      text-align: center;
+      margin: 20px 0 10px;
+    }
+
+    .btn-accion {
+      border: none;
+      padding: 15px 35px;
+      font-size: 1.25em;
+      border-radius: 30px;
+      cursor: pointer;
+      margin: 8px;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      color: white;
+    }
+
+    .btn-accion:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn-verde {
+      background: linear-gradient(145deg, #28a745, #20c997);
+      box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-azul {
+      background: linear-gradient(145deg, #667eea, #764ba2);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-naranja {
+      background: linear-gradient(145deg, #ff6b6b, #ee5a24);
+      box-shadow: 0 5px 15px rgba(238, 90, 36, 0.4);
+    }
+
+    .btn-accion:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ========== CONSEJO BOX ========== */
+    .consejo-box {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      border-radius: 15px;
+      padding: 18px;
+      margin: 15px auto;
+      text-align: center;
+      max-width: 650px;
+    }
+
+    .consejo-box .icono { font-size: 1.8em; }
+    .consejo-box p { font-size: 1.05em; color: #333; margin-top: 5px; line-height: 1.5; }
+
+    /* ========== JUEGO DE MOTOR ========== */
+    .motor-container {
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .motor-emoji {
+      font-size: 5em;
+      transition: transform 0.1s;
+    }
+
+    .motor-emoji.vibrando {
+      animation: vibrar 0.08s linear infinite;
+    }
+
+    .barra-motor-container {
+      max-width: 400px;
+      margin: 15px auto;
+      background: #e9ecef;
+      border-radius: 20px;
+      height: 30px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .barra-motor {
+      height: 100%;
+      background: linear-gradient(90deg, #28a745, #ffd700, #ee5a24);
+      border-radius: 20px;
+      transition: width 0.15s ease;
+      width: 0%;
+    }
+
+    .barra-motor-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: bold;
+      color: #333;
+      font-size: 0.9em;
+      text-shadow: 0 0 3px white;
+    }
+
+    /* ========== TRABALENGUAS ========== */
+    .trabalenguas-box {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      border-radius: 20px;
+      padding: 25px;
+      margin: 15px 0;
+      text-align: center;
+    }
+
+    .trabalenguas-texto {
+      font-size: 1.5em;
+      color: #333;
+      line-height: 1.6;
+      font-weight: bold;
+    }
+
+    .trabalenguas-texto .rr-word {
+      color: #ee5a24;
+      font-size: 1.05em;
+      text-decoration: underline wavy #ffd700;
+    }
+
+    /* ========== OPCIONES QUIZ ========== */
+    .quiz-opciones {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 550px;
+      margin: 20px auto;
+    }
+
+    .quiz-btn {
+      background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+      border: 3px solid #dee2e6;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quiz-btn:hover {
+      transform: translateX(5px);
+      border-color: #667eea;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .quiz-btn .letra { font-weight: bold; color: #667eea; font-size: 1.1em; }
+
+    .quiz-btn.correcta {
+      background: linear-gradient(145deg, #d4edda, #c3e6cb) !important;
+      border-color: #28a745 !important;
+      animation: celebrate 0.5s ease;
+    }
+
+    .quiz-btn.incorrecta {
+      background: linear-gradient(145deg, #f8d7da, #f5c6cb) !important;
+      border-color: #dc3545 !important;
+      animation: shake 0.5s ease;
+    }
+
+    /* ========== PANTALLA FINAL ========== */
+    #pantalla-final {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .trofeo { font-size: 7em; animation: float 3s ease-in-out infinite; }
+
+    #pantalla-final h2 {
+      font-size: 2.3em;
+      color: #ffd700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      margin: 15px 0;
+    }
+
+    #pantalla-final .mensaje-final {
+      font-size: 1.2em;
+      color: white;
+      margin-bottom: 20px;
+      line-height: 1.6;
+      max-width: 550px;
+    }
+
+    .puntos-finales {
+      font-size: 1.8em;
+      color: #ffd700;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .resumen-ejercicios {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 20px 30px;
+      margin: 15px 0 25px;
+      text-align: left;
+      color: white;
+      font-size: 1.1em;
+      line-height: 1.8;
+    }
+
+    /* ========== FEEDBACK FLOTANTE ========== */
+    .feedback-flotante {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3.5em;
+      z-index: 1000;
+      pointer-events: none;
+      animation: feedback-anim 1.2s ease forwards;
+      text-align: center;
+    }
+
+    /* ========== CONFETTI ========== */
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    /* ========== ANIMACIONES ========== */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-18px); }
+    }
+    @keyframes pulse-letter {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05) translateX(5px); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    @keyframes vibrar {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, 1px) rotate(-1deg); }
+      50% { transform: translate(2px, -1px) rotate(1deg); }
+      75% { transform: translate(-1px, 2px) rotate(-1deg); }
+      100% { transform: translate(1px, -2px) rotate(1deg); }
+    }
+    @keyframes feedback-anim {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -70%) scale(1); }
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 600px) {
+      #pantalla-inicio h1 { font-size: 2em; }
+      .instruccion { font-size: 1.2em; }
+      .zona-juego { padding: 20px 15px; }
+      .sonido-guia { font-size: 2em; }
+      .trabalenguas-texto { font-size: 1.2em; }
+      .boca-svg { max-width: 250px; }
+      .paso { padding: 14px 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="pantalla-inicio">
+    <div class="personaje-inicio">&#x1F3CE;&#xFE0F;</div>
+    <h1>Entrena tu Lengua</h1>
+    <p class="subtitulo">
+      Aprende a hacer el sonido RRRR con ejercicios divertidos para tu lengua.
+      Vamos a convertirte en un motor de carreras!
+    </p>
+    <br>
+    <button class="btn-jugar" onclick="iniciarJuego()">&#x1F3AE; EMPEZAR</button>
+  </div>
+
+  <!-- PANTALLA DE JUEGO -->
+  <div id="pantalla-juego">
+    <div class="header-juego">
+      <div class="puntos">&#x2B50; <span id="puntos">0</span></div>
+      <div class="nivel-info" id="nivel-info">Ejercicio 1</div>
+      <div class="estrellas" id="estrellas"></div>
+    </div>
+    <div class="barra-progreso-container">
+      <div class="barra-progreso" id="barra-progreso"></div>
+    </div>
+    <div class="zona-juego" id="zona-juego"></div>
+  </div>
+
+  <!-- PANTALLA FINAL -->
+  <div id="pantalla-final">
+    <div class="trofeo">&#x1F3C6;</div>
+    <h2>CAMPEON DE LA RR!</h2>
+    <div class="puntos-finales" id="puntos-finales"></div>
+    <div class="resumen-ejercicios" id="resumen-ejercicios"></div>
+    <p class="mensaje-final" id="mensaje-final"></p>
+    <button class="btn-jugar" onclick="reiniciarJuego()">&#x1F504; JUGAR DE NUEVO</button>
+  </div>
+
+  <script>
+    // ========== ESTADO ==========
+    let puntos = 0;
+    let estrellas = 0;
+    let ejercicioActual = 0;
+    let respondida = false;
+    let motorInterval = null;
+    let motorProgreso = 0;
+
+    // ========== SONIDOS ==========
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (type === 'correcto') {
+        osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+      } else if (type === 'incorrecto') {
+        osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(200, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'nivel') {
+        [523, 659, 784, 1047].forEach((freq, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.15);
+          g.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.15);
+          g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.15 + 0.3);
+          o.start(audioCtx.currentTime + i * 0.15);
+          o.stop(audioCtx.currentTime + i * 0.15 + 0.3);
+        });
+      } else if (type === 'motor') {
+        // sonido de motor vibrante
+        const o2 = audioCtx.createOscillator();
+        const g2 = audioCtx.createGain();
+        o2.type = 'sawtooth';
+        o2.connect(g2); g2.connect(audioCtx.destination);
+        o2.frequency.setValueAtTime(80, audioCtx.currentTime);
+        o2.frequency.linearRampToValueAtTime(200, audioCtx.currentTime + 0.8);
+        g2.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        g2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+        o2.start(); o2.stop(audioCtx.currentTime + 1);
+      }
+    }
+
+    // ========== EFECTOS ==========
+    function mostrarFeedback(texto) {
+      const el = document.createElement('div');
+      el.className = 'feedback-flotante';
+      el.innerHTML = texto;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    function lanzarConfetti() {
+      const colores = ['#ff6b6b', '#ffd700', '#4ecdc4', '#45b7d1', '#96ceb4', '#ee5a24', '#667eea'];
+      for (let i = 0; i < 35; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+        piece.style.animation = `confetti-fall ${1.5 + Math.random() * 2}s ease-out forwards`;
+        piece.style.animationDelay = Math.random() * 0.5 + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    // ========== SVG BOCA ==========
+    function svgBoca(paso) {
+      // Diagrama lateral simplificado de la boca mostrando posicion de lengua
+      const lenguaColores = {
+        reposo: '#ff9999',
+        arriba: '#ff4444',
+        vibrando: '#ee5a24'
+      };
+      const lenguaColor = lenguaColores[paso] || '#ff9999';
+
+      // Posiciones de la punta de la lengua segun el paso
+      let lenguaPath, lenguaAnim = '';
+      if (paso === 'reposo') {
+        lenguaPath = 'M 120,170 Q 140,175 160,172 Q 175,170 180,168 Q 170,180 150,182 Q 130,180 120,170';
+      } else if (paso === 'arriba') {
+        lenguaPath = 'M 120,170 Q 135,160 155,140 Q 160,135 158,132 Q 150,138 140,150 Q 130,165 120,170';
+      } else if (paso === 'vibrando') {
+        lenguaPath = 'M 120,170 Q 135,158 155,138 Q 160,132 157,128 Q 148,135 138,148 Q 128,163 120,170';
+        lenguaAnim = 'style="animation: vibrar 0.1s linear infinite;"';
+      }
+
+      return `
+        <svg class="boca-svg" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cabeza (contorno) -->
+          <ellipse cx="150" cy="120" rx="120" ry="110" fill="#ffe0bd" stroke="#d4a574" stroke-width="2"/>
+
+          <!-- Boca abierta -->
+          <path d="M 80,140 Q 85,100 130,95 Q 160,92 190,100 Q 220,110 225,140"
+                fill="none" stroke="#d4a574" stroke-width="3"/>
+          <!-- Labio superior -->
+          <path d="M 80,140 Q 150,130 225,140" fill="#ff8888" stroke="#cc5555" stroke-width="2"/>
+          <!-- Paladar -->
+          <path d="M 90,138 Q 150,105 215,138" fill="#ffcccc" stroke="#d4a574" stroke-width="1.5" stroke-dasharray="4"/>
+
+          <!-- Dientes superiores -->
+          <rect x="100" y="135" width="14" height="12" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="116" y="134" width="14" height="13" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="132" y="133" width="14" height="14" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="148" y="133" width="14" height="14" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="164" y="134" width="14" height="13" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="180" y="135" width="14" height="12" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+
+          <!-- Labio inferior + mandibula -->
+          <path d="M 80,140 Q 90,200 150,210 Q 210,200 225,140" fill="none" stroke="#d4a574" stroke-width="3"/>
+          <path d="M 80,140 Q 150,155 225,140" fill="#ff8888" stroke="#cc5555" stroke-width="2"/>
+
+          <!-- Dientes inferiores -->
+          <rect x="108" y="145" width="12" height="10" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="122" y="145" width="12" height="11" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="136" y="145" width="12" height="11" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="150" y="145" width="12" height="11" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+          <rect x="164" y="145" width="12" height="10" rx="2" fill="white" stroke="#ddd" stroke-width="1"/>
+
+          <!-- Lengua -->
+          <path d="${lenguaPath}" fill="${lenguaColor}" stroke="#cc3333" stroke-width="1.5" ${lenguaAnim}/>
+
+          <!-- Flecha indicando posicion -->
+          ${paso === 'arriba' || paso === 'vibrando' ? `
+            <line x1="185" y1="120" x2="162" y2="133" stroke="#ee5a24" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="188" y="118" fill="#ee5a24" font-size="11" font-weight="bold">AQUI!</text>
+          ` : ''}
+
+          ${paso === 'vibrando' ? `
+            <!-- Lineas de vibracion -->
+            <line x1="145" y1="125" x2="135" y2="118" stroke="#ee5a24" stroke-width="1.5" opacity="0.7"/>
+            <line x1="150" y1="122" x2="148" y2="112" stroke="#ee5a24" stroke-width="1.5" opacity="0.7"/>
+            <line x1="155" y1="125" x2="163" y2="116" stroke="#ee5a24" stroke-width="1.5" opacity="0.7"/>
+            <text x="120" y="108" fill="#ee5a24" font-size="13" font-weight="bold">RRRRRR!</text>
+          ` : ''}
+
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M 0,0 L 8,4 L 0,8 Z" fill="#ee5a24"/>
+            </marker>
+          </defs>
+        </svg>
+      `;
+    }
+
+    // ========== EJERCICIOS ==========
+    const ejercicios = [
+      // --- EJERCICIO 1: Donde poner la lengua ---
+      {
+        nombre: "Donde va la lengua?",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">Primero, aprende <span class="destacado">DONDE</span> poner la lengua</p>
+            <div class="boca-container">${svgBoca('arriba')}</div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F447;</span>
+              <p><strong>La punta de la lengua toca DETRAS de los dientes de ARRIBA</strong><br>
+              Justo en esa montanita que sientes con la lengua detras de los dientes (se llama alveolo).<br>
+              NO en los dientes, un poquito mas atras!</p>
+            </div>
+            <div class="pasos-container">
+              <div class="paso" onclick="marcarPaso(this, 0)">
+                <div class="paso-numero">1</div>
+                <div class="paso-contenido">
+                  <h3>Abre la boca</h3>
+                  <p>Abre un poco la boca, como si fueras a decir "aaa"</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 1)">
+                <div class="paso-numero">2</div>
+                <div class="paso-contenido">
+                  <h3>Busca la montanita</h3>
+                  <p>Toca con la punta de la lengua detras de los dientes de arriba. Sientes una montanita? Ahi es!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 2)">
+                <div class="paso-numero">3</div>
+                <div class="paso-contenido">
+                  <h3>Empuja suavecito</h3>
+                  <p>La punta de la lengua empuja suavemente esa montanita. No aprietes mucho!</p>
+                </div>
+              </div>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Ya lo hice! Siguiente &#x27A1;</button>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 2: Soplar para preparar ---
+      {
+        nombre: "Sopla como el viento!",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F32C;&#xFE0F; Ejercicio: Sopla como el <span class="destacado">VIENTO</span></p>
+            <div class="ejercicio-interactivo">
+              <div style="font-size: 5em; margin: 10px 0;" id="emoji-soplar">&#x1F32C;&#xFE0F;</div>
+              <p class="sonido-guia">Pon la lengua arriba y sopla: <span class="rr-parte">FFFFF</span></p>
+            </div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F4A1;</span>
+              <p><strong>Por que hacemos esto?</strong><br>
+              Soplar con la lengua arriba te ayuda a sentir el aire pasar por los lados de la lengua.
+              Ese mismo aire es el que hara vibrar la lengua para la RR!</p>
+            </div>
+            <div class="pasos-container">
+              <div class="paso" onclick="marcarPaso(this, 0)">
+                <div class="paso-numero">1</div>
+                <div class="paso-contenido">
+                  <h3>Lengua arriba</h3>
+                  <p>Pon la punta de la lengua en la montanita (como aprendiste antes)</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 1)">
+                <div class="paso-numero">2</div>
+                <div class="paso-contenido">
+                  <h3>Sopla fuerte</h3>
+                  <p>Sopla aire por la boca sin mover la lengua. El aire sale por los lados!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 2)">
+                <div class="paso-numero">3</div>
+                <div class="paso-contenido">
+                  <h3>Siente el cosquilleo</h3>
+                  <p>Sientes como la lengua hace cosquillas? Eso es buena senal!</p>
+                </div>
+              </div>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-verde" onclick="completarSoplido()">&#x1F4A8; Sople 5 veces!</button>
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Siguiente &#x27A1;</button>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 3: La moto - TRA TRA TRA ---
+      {
+        nombre: "El sonido de la moto",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F3CD;&#xFE0F; Haz el sonido de una <span class="destacado">MOTO</span></p>
+            <div class="boca-container">${svgBoca('vibrando')}</div>
+            <div class="ejercicio-interactivo">
+              <p class="sonido-guia">
+                Di rapido: <span class="rr-parte">TRA-TRA-TRA-TRA</span>
+              </p>
+              <p style="color: #666; font-size: 1em; margin: 5px 0;">
+                La T te ayuda a poner la lengua en el lugar correcto!
+              </p>
+            </div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F4A1;</span>
+              <p><strong>El truco de la T</strong><br>
+              Cuando dices "T", la lengua va al mismo sitio que la RR!
+              Si dices TRA-TRA-TRA cada vez mas rapido, la lengua empieza a vibrar sola.
+              Asi nace la RR!</p>
+            </div>
+            <div class="pasos-container">
+              <div class="paso" onclick="marcarPaso(this, 0)">
+                <div class="paso-numero">1</div>
+                <div class="paso-contenido">
+                  <h3>Despacio: TRA... TRA... TRA</h3>
+                  <p>Di TRA bien claro, separando cada uno</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 1)">
+                <div class="paso-numero">2</div>
+                <div class="paso-contenido">
+                  <h3>Mas rapido: TRA-TRA-TRA-TRA</h3>
+                  <p>Ahora mas rapido! Sientes la lengua vibrando?</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 2)">
+                <div class="paso-numero">3</div>
+                <div class="paso-contenido">
+                  <h3>Super rapido: TRRRRRRA!</h3>
+                  <p>Tan rapido que se convierte en TRRRRA! Eso ya es casi una RR!</p>
+                </div>
+              </div>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-naranja" onclick="hacerMotor()">&#x1F3CD;&#xFE0F; Hacer sonido de moto!</button>
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Siguiente &#x27A1;</button>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 4: Motor de carro - mantener la vibracion ---
+      {
+        nombre: "Enciende el motor!",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F697; Enciende el <span class="destacado">MOTOR</span> del carro!</p>
+            <div class="motor-container">
+              <div class="motor-emoji" id="motor-emoji">&#x1F697;</div>
+              <div class="barra-motor-container">
+                <div class="barra-motor" id="barra-motor"></div>
+                <div class="barra-motor-label" id="barra-motor-label">Manten presionado y di RRRR!</div>
+              </div>
+            </div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F3AF;</span>
+              <p><strong>El juego del motor</strong><br>
+              Manten presionado el boton y haz el sonido RRRR lo mas largo que puedas!
+              El carro avanza mientras hagas el sonido. Intenta llenar la barra!</p>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-naranja" id="btn-motor"
+                onmousedown="iniciarMotor()" onmouseup="pararMotor()"
+                ontouchstart="iniciarMotor()" ontouchend="pararMotor()">
+                &#x1F50A; MANTEN PRESIONADO Y DI RRRR!
+              </button>
+            </div>
+            <div id="motor-resultado" style="text-align:center; margin-top: 15px;"></div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Siguiente &#x27A1;</button>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 5: Quiz - posicion correcta ---
+      {
+        nombre: "Quiz de la lengua",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F9E0; Pregunta: Donde va la punta de la lengua para la RR?</p>
+            <div class="boca-container">${svgBoca('reposo')}</div>
+            <div class="quiz-opciones">
+              <button class="quiz-btn" id="quiz-0" onclick="responderQuiz(0)">
+                <span class="letra">A)</span> En los dientes de abajo
+              </button>
+              <button class="quiz-btn" id="quiz-1" onclick="responderQuiz(1)">
+                <span class="letra">B)</span> En la montanita detras de los dientes de arriba
+              </button>
+              <button class="quiz-btn" id="quiz-2" onclick="responderQuiz(2)">
+                <span class="letra">C)</span> En los labios
+              </button>
+              <button class="quiz-btn" id="quiz-3" onclick="responderQuiz(3)">
+                <span class="letra">D)</span> En la garganta
+              </button>
+            </div>
+            <div class="consejo-box" style="display:none" id="consejo-quiz">
+              <span class="icono">&#x2705;</span>
+              <p><strong>Correcto!</strong> La punta de la lengua toca la montanita (alveolo) que esta justo detras de los dientes de arriba. No los dientes mismos, sino un poquito mas atras!</p>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 6: DRA-DRA y TRA-TRA ---
+      {
+        nombre: "DRA y TRA: trucos secretos",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F510; Los <span class="destacado">trucos secretos</span> para la RR</p>
+            <div class="ejercicio-interactivo">
+              <div class="velocidad-label">TRUCO 1: Usa la D</div>
+              <p class="sonido-guia">
+                <span class="rr-parte">DRA - DRA - DRA - DRRRA</span>
+              </p>
+            </div>
+            <div class="ejercicio-interactivo" style="margin-top: 15px;">
+              <div class="velocidad-label">TRUCO 2: Usa la T</div>
+              <p class="sonido-guia">
+                <span class="rr-parte">TRA - TRA - TRA - TRRRA</span>
+              </p>
+            </div>
+            <div class="ejercicio-interactivo" style="margin-top: 15px;">
+              <div class="velocidad-label">TRUCO 3: Prueba con palabras</div>
+              <p class="sonido-guia">
+                <span class="rr-parte">TRRREN</span> - <span class="rr-parte">DRRAGON</span> - <span class="rr-parte">TRRRES</span>
+              </p>
+            </div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F4A1;</span>
+              <p><strong>Por que funciona?</strong><br>
+              La D y la T ponen tu lengua en el lugar exacto de la RR.
+              Al decirlas rapido antes de "RA", la lengua vibra naturalmente.
+              Cuando ya te sale, quita la D o T y di solo RRRRA!</p>
+            </div>
+            <div class="pasos-container">
+              <div class="paso" onclick="marcarPaso(this, 0)">
+                <div class="paso-numero">1</div>
+                <div class="paso-contenido">
+                  <h3>DRA-DRA-DRA cada vez mas rapido</h3>
+                  <p>Repite hasta que sientas la vibracion</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 1)">
+                <div class="paso-numero">2</div>
+                <div class="paso-contenido">
+                  <h3>Ahora TRA-TRA-TRA rapido</h3>
+                  <p>Prueba cual te funciona mejor, DRA o TRA!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 2)">
+                <div class="paso-numero">3</div>
+                <div class="paso-contenido">
+                  <h3>Quita la D/T: solo RRRRA!</h3>
+                  <p>Cuando ya vibra, intenta quitar la primera letra. RRRRA!</p>
+                </div>
+              </div>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-verde" onclick="practicarTrucos()">&#x1F50A; Ya practique los trucos!</button>
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Siguiente &#x27A1;</button>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 7: Palabras con RR progresivas ---
+      {
+        nombre: "Palabras con RR",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F4AC; Di estas palabras usando los <span class="destacado">trucos</span></p>
+            <div class="pasos-container">
+              <div class="paso" onclick="marcarPaso(this, 0)">
+                <div class="paso-numero">&#x1F436;</div>
+                <div class="paso-contenido">
+                  <h3>PE - <span style="color:#ee5a24">TRRR</span> - O &#x27A1; PE - <span style="color:#ee5a24">RRR</span> - O</h3>
+                  <p>Primero con la T de ayuda, luego sin ella!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 1)">
+                <div class="paso-numero">&#x1F697;</div>
+                <div class="paso-contenido">
+                  <h3>CA - <span style="color:#ee5a24">TRRR</span> - O &#x27A1; CA - <span style="color:#ee5a24">RRR</span> - O</h3>
+                  <p>CARRO! El carro hace RRRR como su motor!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 2)">
+                <div class="paso-numero">&#x1F3F0;</div>
+                <div class="paso-contenido">
+                  <h3>TO - <span style="color:#ee5a24">DRRR</span> - E &#x27A1; TO - <span style="color:#ee5a24">RRR</span> - E</h3>
+                  <p>TORRE! Una torre bien alta!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 3)">
+                <div class="paso-numero">&#x1F400;</div>
+                <div class="paso-contenido">
+                  <h3><span style="color:#ee5a24">TRRR</span> - ATA &#x27A1; <span style="color:#ee5a24">RRR</span> - ATA</h3>
+                  <p>RATA! Al inicio es R fuerte, como doble RR!</p>
+                </div>
+              </div>
+              <div class="paso" onclick="marcarPaso(this, 4)">
+                <div class="paso-numero">&#x1F304;</div>
+                <div class="paso-contenido">
+                  <h3>TIE - <span style="color:#ee5a24">TRRR</span> - A &#x27A1; TIE - <span style="color:#ee5a24">RRR</span> - A</h3>
+                  <p>TIERRA! La tierra donde jugamos!</p>
+                </div>
+              </div>
+            </div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F3AF;</span>
+              <p><strong>Recuerda:</strong> Toca cada palabra cuando la digas en voz alta. Primero usa el truco (TRRR), luego intenta sin el (RRR). No te preocupes si no sale perfecto, con practica va a salir!</p>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-verde" onclick="practicarPalabras()">&#x1F44F; Practique todas!</button>
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Siguiente &#x27A1;</button>
+            </div>
+          `;
+        }
+      },
+
+      // --- EJERCICIO 8: Trabalenguas ---
+      {
+        nombre: "Trabalenguas RRRR!",
+        render: function() {
+          const zona = document.getElementById('zona-juego');
+          zona.innerHTML = `
+            <p class="instruccion">&#x1F3A4; Trabalenguas - Repite en voz alta!</p>
+            <div class="trabalenguas-box">
+              <p class="trabalenguas-texto">
+                E<span class="rr-word">rr</span>e con e<span class="rr-word">rr</span>e, guita<span class="rr-word">rr</span>a.<br>
+                E<span class="rr-word">rr</span>e con e<span class="rr-word">rr</span>e, ba<span class="rr-word">rr</span>il.<br>
+                Que <span class="rr-word">r</span>apido <span class="rr-word">r</span>uedan<br>
+                las <span class="rr-word">r</span>uedas del fe<span class="rr-word">rr</span>oca<span class="rr-word">rr</span>il.
+              </p>
+            </div>
+            <div class="consejo-box">
+              <span class="icono">&#x1F4A1;</span>
+              <p><strong>Como practicar:</strong><br>
+              1. Primero leelo MUY despacio, parando en cada RR<br>
+              2. En cada RR usa el truco: e-TRRR-e, gui-TRRR-a<br>
+              3. Poco a poco ve mas rapido<br>
+              4. Repitelo 3 veces cada dia!</p>
+            </div>
+            <div class="trabalenguas-box" style="margin-top: 15px;">
+              <p class="trabalenguas-texto">
+                El pe<span class="rr-word">rr</span>o de San <span class="rr-word">R</span>oque<br>
+                no tiene <span class="rr-word">r</span>abo,<br>
+                po<span class="rr-word">r</span>que <span class="rr-word">R</span>amon <span class="rr-word">R</span>ami<span class="rr-word">r</span>ez<br>
+                se lo ha <span class="rr-word">r</span>obado.
+              </p>
+            </div>
+            <div class="botones-centro">
+              <button class="btn-accion btn-verde" onclick="practicarTrabalenguas()">&#x1F50A; Lo repeti 3 veces!</button>
+              <button class="btn-accion btn-azul" onclick="siguienteEjercicio()">Terminar! &#x1F3C1;</button>
+            </div>
+          `;
+        }
+      }
+    ];
+
+    const totalEjercicios = ejercicios.length;
+
+    // ========== FUNCIONES DE INTERACCION ==========
+    let pasosCompletados = 0;
+
+    function marcarPaso(el, index) {
+      if (!el.classList.contains('activo')) {
+        el.classList.add('activo');
+        pasosCompletados++;
+        puntos += 5;
+        playSound('correcto');
+        mostrarFeedback('+5');
+        actualizarUI();
+      }
+    }
+
+    function completarSoplido() {
+      puntos += 15;
+      estrellas++;
+      playSound('correcto');
+      mostrarFeedback('&#x1F4A8; Genial! +15');
+      lanzarConfetti();
+      actualizarUI();
+    }
+
+    function hacerMotor() {
+      puntos += 10;
+      playSound('motor');
+      mostrarFeedback('&#x1F3CD;&#xFE0F; BRRRRM! +10');
+      actualizarUI();
+    }
+
+    function iniciarMotor() {
+      motorProgreso = 0;
+      const emoji = document.getElementById('motor-emoji');
+      const barra = document.getElementById('barra-motor');
+      const label = document.getElementById('barra-motor-label');
+      emoji.classList.add('vibrando');
+      playSound('motor');
+
+      motorInterval = setInterval(() => {
+        motorProgreso += 2;
+        barra.style.width = Math.min(motorProgreso, 100) + '%';
+
+        if (motorProgreso >= 30) label.textContent = 'Sigue! RRRR!';
+        if (motorProgreso >= 60) label.textContent = 'Muy bien! RRRRRRR!';
+        if (motorProgreso >= 100) {
+          label.textContent = 'INCREIBLE!';
+          pararMotor();
+          puntos += 20;
+          estrellas++;
+          playSound('nivel');
+          mostrarFeedback('&#x1F3C6; Motor lleno! +20');
+          lanzarConfetti();
+          actualizarUI();
+          document.getElementById('motor-resultado').innerHTML =
+            '<p style="font-size:1.3em; color:#28a745; font-weight:bold;">Llenaste el motor! Eres un campeon del RRRR!</p>';
+        }
+      }, 100);
+    }
+
+    function pararMotor() {
+      if (motorInterval) {
+        clearInterval(motorInterval);
+        motorInterval = null;
+      }
+      const emoji = document.getElementById('motor-emoji');
+      if (emoji) emoji.classList.remove('vibrando');
+
+      if (motorProgreso > 0 && motorProgreso < 100) {
+        puntos += Math.floor(motorProgreso / 10);
+        playSound('correcto');
+        mostrarFeedback('+' + Math.floor(motorProgreso / 10));
+        actualizarUI();
+      }
+    }
+
+    function responderQuiz(index) {
+      if (respondida) return;
+      respondida = true;
+
+      if (index === 1) {
+        document.getElementById('quiz-1').classList.add('correcta');
+        puntos += 20;
+        estrellas++;
+        playSound('correcto');
+        mostrarFeedback('&#x1F389; Correcto! +20');
+        lanzarConfetti();
+      } else {
+        document.getElementById('quiz-' + index).classList.add('incorrecta');
+        document.getElementById('quiz-1').classList.add('correcta');
+        playSound('incorrecto');
+        mostrarFeedback('&#x1F914; Era la B!');
+      }
+      document.getElementById('consejo-quiz').style.display = 'block';
+      actualizarUI();
+    }
+
+    function practicarTrucos() {
+      puntos += 15;
+      estrellas++;
+      playSound('correcto');
+      mostrarFeedback('&#x1F4AA; Super! +15');
+      lanzarConfetti();
+      actualizarUI();
+    }
+
+    function practicarPalabras() {
+      puntos += 20;
+      estrellas++;
+      playSound('nivel');
+      mostrarFeedback('&#x1F389; Campeon! +20');
+      lanzarConfetti();
+      actualizarUI();
+    }
+
+    function practicarTrabalenguas() {
+      puntos += 15;
+      estrellas++;
+      playSound('correcto');
+      mostrarFeedback('&#x1F3A4; Genial! +15');
+      lanzarConfetti();
+      actualizarUI();
+    }
+
+    // ========== FLUJO DEL JUEGO ==========
+    function iniciarJuego() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      puntos = 0;
+      estrellas = 0;
+      ejercicioActual = 0;
+      respondida = false;
+      pasosCompletados = 0;
+
+      document.getElementById('pantalla-inicio').style.display = 'none';
+      document.getElementById('pantalla-juego').style.display = 'block';
+      document.getElementById('pantalla-final').style.display = 'none';
+
+      cargarEjercicio();
+    }
+
+    function actualizarUI() {
+      document.getElementById('puntos').textContent = puntos;
+      document.getElementById('nivel-info').textContent = ejercicios[ejercicioActual].nombre;
+
+      let estrellasHTML = '';
+      for (let i = 0; i < Math.min(estrellas, 10); i++) estrellasHTML += '&#x2B50;';
+      document.getElementById('estrellas').innerHTML = estrellasHTML;
+
+      const progreso = ((ejercicioActual) / totalEjercicios) * 100;
+      document.getElementById('barra-progreso').style.width = progreso + '%';
+    }
+
+    function cargarEjercicio() {
+      respondida = false;
+      pasosCompletados = 0;
+
+      if (ejercicioActual >= totalEjercicios) {
+        mostrarPantallaFinal();
+        return;
+      }
+
+      actualizarUI();
+      ejercicios[ejercicioActual].render();
+    }
+
+    function siguienteEjercicio() {
+      if (motorInterval) pararMotor();
+      ejercicioActual++;
+      if (ejercicioActual < totalEjercicios) {
+        playSound('nivel');
+        mostrarFeedback('&#x1F31F; Siguiente!');
+      }
+      cargarEjercicio();
+    }
+
+    function mostrarPantallaFinal() {
+      document.getElementById('pantalla-juego').style.display = 'none';
+      document.getElementById('pantalla-final').style.display = 'flex';
+
+      document.getElementById('puntos-finales').innerHTML =
+        '&#x2B50; ' + puntos + ' puntos &#x2B50;';
+
+      document.getElementById('resumen-ejercicios').innerHTML = `
+        <strong>Resumen de lo que aprendiste:</strong><br>
+        &#x2705; Donde poner la lengua (la montanita)<br>
+        &#x2705; Soplar con la lengua arriba<br>
+        &#x2705; El truco de TRA-TRA-TRA y DRA-DRA-DRA<br>
+        &#x2705; Mantener la vibracion RRRR<br>
+        &#x2705; Palabras con RR usando trucos<br>
+        &#x2705; Trabalenguas para practicar
+      `;
+
+      document.getElementById('mensaje-final').innerHTML =
+        'Practica estos ejercicios <strong>5 minutitos cada dia</strong>.<br>' +
+        'Recuerda: lengua en la montanita, sopla, y TRA-TRA-TRA cada vez mas rapido!<br>' +
+        'Pronto la RR te va a salir facilisimo!';
+
+      playSound('nivel');
+      lanzarConfetti();
+      setTimeout(lanzarConfetti, 1000);
+    }
+
+    function reiniciarJuego() {
+      document.getElementById('pantalla-final').style.display = 'none';
+      iniciarJuego();
+    }
+  </script>
+</body>
+</html>
